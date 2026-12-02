@@ -83,6 +83,16 @@ trait HasAttachments
     }
 
     /**
+     * Replace (update) a specific attachment belonging to this model instance by its file_hash or file_url.
+     */
+    public function replaceAttachment(string $fileHashOrUrl, UploadedFile $file, ?int $userId = null): FileAttachment
+    {
+        $existing = $this->findAttachmentOrFail($fileHashOrUrl);
+
+        return Attachment::replaceByHash((string) ($existing->file_hash ?: $existing->file_url), $file, $userId);
+    }
+
+    /**
      * Delete a specific attachment belonging to this model instance transactionally.
      */
     public function deleteAttachment(string $fileUrl): bool

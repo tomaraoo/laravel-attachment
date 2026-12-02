@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use LogicException;
 use Rft\LaravelAttachment\Facades\Attachment;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -31,6 +32,7 @@ class FileAttachment extends Model
         'model_id',
         'file_name',
         'file_url',
+        'file_hash',
         'user_id',
         'created_at',
     ];
@@ -68,11 +70,11 @@ class FileAttachment extends Model
     }
 
     /**
-     * Get the route key for the model (always use hashed file_url).
+     * Get the route key for the model (always use hashed file_hash).
      */
     public function getRouteKeyName(): string
     {
-        return 'file_url';
+        return 'file_hash';
     }
 
     /**
@@ -81,6 +83,13 @@ class FileAttachment extends Model
     protected static function booted(): void
     {
         static::creating(function (self $attachment) {
+            if (empty($attachment->file_hash)) {
+                $attachment->file_hash = self::generateUniqueFileHash(
+                    (string) ($attachment->file_name ?? ''),
+                    (string) ($attachment->model ?? '')
+                );
+            }
+
             if (empty($attachment->created_at)) {
                 $attachment->created_at = now();
             }
@@ -100,6 +109,40 @@ class FileAttachment extends Model
                 Storage::disk($disk)->delete($storagePath);
             }
         });
+    }
+
+    /**
+     * Generate a unique 64-character SHA-256 hash token for public view/update/delete/download access.
+     */
+    public static function generateUniqueFileHash(string $originalName = '', string $modelClass = ''): string
+    {
+        do {
+            $hash = hash('sha256', Str::uuid()->toString() . '|' . $modelClass . '|' . $originalName . '|' . microtime(true) . '|' . random_bytes(16));
+        } while (self::query()->where('file_hash', $hash)->exists());
+
+        return $hash;
+    }
+
+    /**
+     * Find an attachment by its SHA-256 file_hash or fallback file_url.
+     */
+    public static function findByHashOrUrl(string $token): ?self
+    {
+        return self::query()
+            ->where('file_hash', $token)
+            ->orWhere('file_url', $token)
+            ->first();
+    }
+
+    /**
+     * Find an attachment by its SHA-256 file_hash or fallback file_url, or fail with 404.
+     */
+    public static function findByHashOrUrlOrFail(string $token): self
+    {
+        return self::query()
+            ->where('file_hash', $token)
+            ->orWhere('file_url', $token)
+            ->firstOrFail();
     }
 
     /**
@@ -175,7 +218,7 @@ class FileAttachment extends Model
     }
 
     /**
-     * URL access point for viewing/streaming the attachment inline (null if package routes are disabled).
+     * URL access point for viewing/streaming the attachment inline using its file_hash.
      */
     public function getViewUrlAttribute(): ?string
     {
@@ -183,19 +226,23 @@ class FileAttachment extends Model
             return null;
         }
 
-        return route('rft.attachments.show', ['file_url' => $this->file_url]);
+        return route('rft.attachments.show', ['file_url' => $this->file_hash ?: $this->file_url]);
     }
 
     /**
-     * URL access point for downloading the attachment (null if package routes are disabled).
+     * URL access point for downloading the attachment using its file_hash.
      */
     public function getDownloadUrlAttribute(): ?string
     {
+        if (Route::has('rft.attachments.download')) {
+            return route('rft.attachments.download', ['file_url' => $this->file_hash ?: $this->file_url]);
+        }
+
         if (! Route::has('rft.attachments.show')) {
             return null;
         }
 
-        return route('rft.attachments.show', ['file_url' => $this->file_url, 'download' => 1]);
+        return route('rft.attachments.show', ['file_url' => $this->file_hash ?: $this->file_url, 'download' => 1]);
     }
 
     /**
