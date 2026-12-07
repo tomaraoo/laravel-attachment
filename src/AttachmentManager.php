@@ -47,7 +47,7 @@ class AttachmentManager
     }
 
     /**
-     * Store a single UploadedFile transactionally into storage/app/private and insert into file-attachement.
+     * Store a single UploadedFile transactionally into storage/app/private and insert into file-attachment.
      */
     public function store(
         UploadedFile $file,
@@ -373,9 +373,31 @@ class AttachmentManager
     public function resolveModelAndId(Model|string $model, int|string|null $modelId = null): array
     {
         if ($model instanceof Model) {
-            return [get_class($model), $modelId ?? $model->getKey()];
+            return [get_class($model), $this->normalizeModelId($modelId ?? $model->getKey())];
         }
 
-        return [ltrim($model, '\\'), $modelId];
+        return [ltrim($model, '\\'), $this->normalizeModelId($modelId)];
+    }
+
+    /**
+     * Normalize a model ID to a clean integer when numeric (prevents formatted/stringified numbers).
+     */
+    protected function normalizeModelId(int|string|null $modelId): int|string|null
+    {
+        if ($modelId === null || is_int($modelId)) {
+            return $modelId;
+        }
+
+        $trimmed = trim($modelId);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (ctype_digit($trimmed)) {
+            return (int) $trimmed;
+        }
+
+        return $trimmed;
     }
 }

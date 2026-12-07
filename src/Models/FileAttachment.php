@@ -66,7 +66,7 @@ class FileAttachment extends Model
      */
     public function getTable(): string
     {
-        return config('laravel-attachment.table', 'file-attachement');
+        return config('laravel-attachment.table', 'file-attachment');
     }
 
     /**

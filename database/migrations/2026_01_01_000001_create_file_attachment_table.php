@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $tableName = config('laravel-attachment.table', 'file-attachement');
+        $tableName = config('laravel-attachment.table', 'file-attachment');
 
         if (! Schema::hasTable($tableName)) {
             Schema::create($tableName, function (Blueprint $table) {
@@ -21,14 +21,14 @@ return new class extends Migration
                 $table->unsignedBigInteger('user_id')->nullable()->index()->comment('Authenticated user ID who uploaded the attachment');
                 $table->timestamp('created_at')->useCurrent();
 
-                $table->index(['model', 'model_id'], 'file_attachement_model_index');
+                $table->index(['model', 'model_id'], 'file_attachment_model_index');
             });
         }
     }
 
     public function down(): void
     {
-        $tableName = config('laravel-attachment.table', 'file-attachement');
+        $tableName = config('laravel-attachment.table', 'file-attachment');
         Schema::dropIfExists($tableName);
     }
 };

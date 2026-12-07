@@ -5,7 +5,7 @@ Headless single source of truth transactional file attachment package for Larave
 This package ships **no Blade views, UI widgets, or display pages** so your application's existing page designs remain completely untouched. Simply add the `HasAttachments` trait to any Eloquent model and manage attachments from your own controllers and models.
 
 ## Features
-- **Single Source of Truth Table**: `file-attachement`
+- **Single Source of Truth Table**: `file-attachment`
   - `id`
   - `model` (e.g. `App\Models\Senior`)
   - `model_id` (target record ID)

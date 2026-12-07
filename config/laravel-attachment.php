@@ -10,7 +10,7 @@ return [
     | The table used as the single source of truth for all file attachments.
     |
     */
-    'table' => env('RFT_ATTACHMENT_TABLE', 'file-attachement'),
+    'table' => env('RFT_ATTACHMENT_TABLE', 'file-attachment'),
 
     /*
     |--------------------------------------------------------------------------
