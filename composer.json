@@ -1,6 +1,6 @@
 {
     "name": "rft/laravel-attachment",
-    "description": "Headless single source of truth transactional file attachment package for Laravel 11.x/12.x",
+    "description": "Headless single source of truth transactional file attachment package for Laravel 11.x/12.x/13.x",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -11,12 +11,12 @@
     ],
     "require": {
         "php": "^8.2",
-        "illuminate/contracts": "^11.0|^12.0",
-        "illuminate/database": "^11.0|^12.0",
-        "illuminate/filesystem": "^11.0|^12.0",
-        "illuminate/http": "^11.0|^12.0",
-        "illuminate/routing": "^11.0|^12.0",
-        "illuminate/support": "^11.0|^12.0"
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/database": "^11.0|^12.0|^13.0",
+        "illuminate/filesystem": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/routing": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
     },
     "autoload": {
         "psr-4": {

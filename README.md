@@ -1,6 +1,6 @@
 # rft/laravel-attachment
 
-Headless single source of truth transactional file attachment package for Laravel 11.x / 12.x.
+Headless single source of truth transactional file attachment package for Laravel 11.x / 12.x / 13.x.
 
 This package ships **no Blade views, UI widgets, or display pages** so your application's existing page designs remain completely untouched. Simply add the `HasAttachments` trait to any Eloquent model and manage attachments from your own controllers and models.
 
